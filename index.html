@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手语学习 · 雪境</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #0a1930 0%, #173a5e 45%, #2e6da4 100%);
+    min-height:100vh; color:#fff; overflow-x:hidden; position:relative;
+  }
+  .snow {
+    position:fixed; top:-10vh; color:#eaf6ff; opacity:.75;
+    pointer-events:none; z-index:0; user-select:none;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0%   { transform:translateY(0) rotate(0deg); }
+    100% { transform:translateY(115vh) rotate(360deg); }
+  }
+  .scenery { position:fixed; bottom:0; left:0; width:100%; height:180px; z-index:0; pointer-events:none; }
+  .glow {
+    position:fixed; top:8%; left:50%; transform:translateX(-50%);
+    width:600px; height:600px;
+    background:radial-gradient(circle, rgba(125,211,252,.22), transparent 70%);
+    z-index:0; pointer-events:none;
+  }
+  .wrap { position:relative; z-index:1; max-width:960px; margin:0 auto; padding:60px 20px 140px; }
+  header { text-align:center; margin-bottom:36px; }
+  header h1 { font-size:2.6rem; letter-spacing:4px; text-shadow:0 4px 20px rgba(0,0,0,.4); }
+  header p { margin-top:12px; font-size:1.05rem; color:#cfe6ff; }
+  .tabs { display:flex; justify-content:center; gap:12px; margin-bottom:32px; flex-wrap:wrap; }
+  .tab {
+    padding:10px 26px; border:1px solid rgba(255,255,255,.35);
+    border-radius:999px; background:rgba(255,255,255,.1);
+    color:#fff; cursor:pointer; font-size:1rem; transition:.25s;
+  }
+  .tab.active, .tab:hover { background:#7dd3fc; color:#0a1930; border-color:#7dd3fc; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:18px; }
+  .card {
+    background:rgba(255,255,255,.12); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.25); border-radius:18px;
+    padding:24px 16px; text-align:center; cursor:pointer;
+    transition:transform .25s, background .25s;
+  }
+  .card:hover { transform:translateY(-8px); background:rgba(255,255,255,.2); }
+  .card .ico { font-size:3.4rem; line-height:1; margin-bottom:14px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+  .card h3 { font-size:1.3rem; margin-bottom:6px; }
+  .card small { color:#bcd9f5; font-size:.85rem; }
+  .modal {
+    position:fixed; inset:0; background:rgba(4,15,30,.75);
+    display:none; align-items:center; justify-content:center;
+    z-index:10; padding:20px; backdrop-filter:blur(4px);
+  }
+  .modal.show { display:flex; }
+  .box {
+    background:linear-gradient(160deg,#1c3c63,#122a47);
+    border:1px solid rgba(255,255,255,.25); border-radius:22px;
+    max-width:420px; width:100%; padding:32px; text-align:center;
+    position:relative; box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+  .box .close { position:absolute; top:14px; right:18px; background:none; border:none; color:#fff; font-size:1.6rem; cursor:pointer; }
+  .box .big-ico { font-size:5rem; margin:10px 0 18px; }
+  .box h2 { font-size:2rem; margin-bottom:12px; color:#7dd3fc; }
+  .box p { line-height:1.8; color:#e2f1ff; font-size:1rem; text-align:left; }
+  .tip { margin-top:16px; padding:12px; background:rgba(125,211,252,.12); border-left:3px solid #7dd3fc; border-radius:8px; font-size:.9rem; color:#cfe6ff; text-align:left; }
+  footer { text-align:center; margin-top:60px; color:#a9c8e8; font-size:.85rem; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<svg class="scenery" viewBox="0 0 1440 180" preserveAspectRatio="none">
+  <path d="M0 180 L0 120 L180 40 L360 120 L520 70 L700 140 L900 60 L1100 130 L1280 50 L1440 120 L1440 180 Z" fill="#24507d" opacity=".7"/>
+  <path d="M0 180 L0 150 L200 90 L420 150 L640 110 L860 160 L1080 100 L1300 150 L1440 110 L1440 180 Z" fill="#1a3d63"/>
+  <path d="M0 180 Q360 150 720 175 T1440 170 L1440 180 Z" fill="#e8f4ff" opacity=".9"/>
+  <g fill="#12314f">
+    <polygon points="120,180 120,110 100,140 110,140 92,165 148,165 130,140 140,140"/>
+    <polygon points="1320,180 1320,120 1302,148 1310,148 1294,170 1346,170 1330,148 1338,148"/>
+    <polygon points="300,180 300,135 285,158 292,158 278,175 322,175 308,158 315,158"/>
+  </g>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>❄ 手语学习小站</h1>
+    <p>在安静的雪景里，学几个简单又实用的手语表达</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-type="letters">基础字母</button>
+    <button class="tab" data-type="phrases">日常用语</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>点击卡片查看动作说明 · 用一点点时间，学会一门温暖的语言</footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <button class="close" id="close">&times;</button>
+    <div class="big-ico" id="mIco"></div>
+    <h2 id="mTitle"></h2>
+    <p id="mDesc"></p>
+    <div class="tip" id="mTip"></div>
+  </div>
+</div>
+
+<script>
+  const letters = [
+    { ico:'👊', name:'A', en:'字母 A', desc:'握拳，拇指贴在食指的侧面，手背朝外，像轻轻握住一样。', tip:'练习时手背对着自己，检查拇指是否贴紧食指。' },
+    { ico:'✋', name:'B', en:'字母 B', desc:'五指并拢伸直，掌心向前，像打招呼一样张开手掌。', tip:'四指要并拢伸直，拇指自然贴向掌心。' },
+    { ico:'👌', name:'C', en:'字母 C', desc:'手指弯曲成 C 的形状，拇指和食指相对，像握着一个小杯子。', tip:'想象手里握着一个鸡蛋，弯出圆弧。' },
+    { ico:'☝️', name:'D', en:'字母 D', desc:'食指伸直向上，其余手指弯曲，拇指贴在弯曲的手指旁。', tip:'食指要直，其他手指收拢。' },
+    { ico:'🖐️', name:'E', en:'字母 E', desc:'手指微微弯曲，指尖朝下，掌心朝向自己。', tip:'像轻轻抓握一个圆形物体，动作不用太用力。' },
+    { ico:'🤟', name:'我爱你', en:'I love you', desc:'拇指、食指、小指伸出，中指和无名指弯曲，这是通用的“我爱你”手势。', tip:'这个手势在聋人文化中很常用，记住它很有用哦。' }
+  ];
+
+  const phrases = [
+    { ico:'👋', name:'你好', en:'Hello', desc:'右手五指并拢，指尖靠近额头，然后向前向外轻轻挥出，像行一个礼。', tip:'动作要自然，面带微笑效果更好。' },
+    { ico:'🙏', name:'谢谢', en:'Thank you', desc:'右手五指并拢，指尖轻触下巴，然后掌心向上向前伸出。', tip:'也可以配合轻微的点头表示真诚。' },
+    { ico:'🤝', name:'朋友', en:'Friend', desc:'双手食指伸出，交叉相扣，表示彼此连接、互相友好。', tip:'双手动作同步会更清晰。' },
+    { ico:'👍', name:'好', en:'Good', desc:'握拳，拇指向上竖起，其他四指收拢。', tip:'和你平时比“赞”一样，但手语里更强调干脆利落。' },
+    { ico:'✋', name:'请', en:'Please', desc:'五指并拢，掌心向上，在胸前由内向外平移，表示礼貌地请求。', tip:'配合眼神交流，更加分。' },
+    { ico:'👋', name:'再见', en:'Goodbye', desc:'举起右手，五指张开，手掌来回轻轻摆动。', tip:'和“你好”类似，但挥动幅度更明显。' }
+  ];
+
+  const grid = document.getElementById('grid');
+  const modal = document.getElementById('modal');
+
+  function render(type){
+    const data = type === 'letters' ? letters : phrases;
+    grid.innerHTML = data.map((d,i)=>`
+      <div class="card" data-i="${i}">
+        <div class="ico">${d.ico}</div>
+        <h3>${d.name}</h3>
+        <small>${d.en}</small>
+      </div>
+    `).join('');
+    document.querySelectorAll('.card').forEach(card=>{
+      card.addEventListener('click',()=>{
+        const item = data[card.dataset.i];
+        document.getElementById('mIco').textContent = item.ico;
+        document.getElementById('mTitle').textContent = item.name;
+        document.getElementById('mDesc').textContent = item.desc;
+        document.getElementById('mTip').textContent = '💡 ' + item.tip;
+        modal.classList.add('show');
+      });
+    });
+  }
+
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      render(tab.dataset.type);
+    });
+  });
+
+  document.getElementById('close').onclick = ()=> modal.classList.remove('show');
+  modal.addEventListener('click', e=>{ if(e.target===modal) modal.classList.remove('show'); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') modal.classList.remove('show'); });
+
+  for(let i=0;i<70;i++){
+    const s=document.createElement('span');
+    s.className='snow';
+    s.textContent = Math.random()>.5 ? '❄' : '❅';
+    s.style.left = Math.random()*100+'vw';
+    s.style.fontSize = (8+Math.random()*18)+'px';
+    s.style.opacity = .3+Math.random()*.6;
+    s.style.animationDuration = (6+Math.random()*12)+'s';
+    s.style.animationDelay = (-Math.random()*15)+'s';
+    document.body.appendChild(s);
+  }
+
+  render('letters');
+</script>
+</body>
+</html>
